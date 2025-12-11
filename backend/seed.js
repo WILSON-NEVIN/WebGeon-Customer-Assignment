@@ -1,41 +1,35 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('MongoDB Connected for Seeding'))
+  .then(() => console.log('✅ MongoDB Connected for Seeding'))
   .catch(err => console.log(err));
 
 const seedAdmin = async () => {
   try {
-    // Check if admin already exists
-    const existingAdmin = await User.findOne({ email: 'admin@test.com' });
-    if (existingAdmin) {
-      console.log('Admin already exists');
-      process.exit();
-    }
+    // 1. Delete any existing admin with this email to prevent duplicates
+    await User.deleteOne({ email: 'admin@test.com' });
 
-    // Create Admin
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash('admin123', salt);
-
+    // 2. Create the new Admin
     const newAdmin = new User({
       name: 'Admin User',
       email: 'admin@test.com',
-      password: hashedPassword,
+      password: 'admin123', // Plain text to match your current server.js
       role: 'admin'
     });
 
     await newAdmin.save();
-    console.log('Admin Created Successfully');
-    console.log('Email: admin@test.com');
-    console.log('Password: admin123');
+    console.log('🎉 Admin Created Successfully!');
+    console.log('-----------------------------------');
+    console.log('Login Email:    admin@test.com');
+    console.log('Login Password: admin123');
+    console.log('-----------------------------------');
     
     process.exit();
   } catch (error) {
-    console.error('Error seeding admin:', error);
+    console.error('❌ Error seeding admin:', error);
     process.exit(1);
   }
 };
