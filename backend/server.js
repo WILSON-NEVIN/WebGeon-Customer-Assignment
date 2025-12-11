@@ -134,6 +134,26 @@ app.get('/api/customers', async (req, res) => {
 
 // --- START SERVER ---
 const PORT = process.env.PORT || 5001;
+// --- EMERGENCY SETUP ROUTE ---
+app.get('/setup-admin', async (req, res) => {
+  try {
+    // 1. Delete old admin to avoid duplicates
+    await User.deleteOne({ email: 'admin@test.com' });
+
+    // 2. Create Fresh Admin
+    const newAdmin = new User({
+      name: 'Admin User',
+      email: 'admin@test.com',
+      password: 'admin123', // Matches your plain text logic
+      role: 'admin'
+    });
+    
+    await newAdmin.save();
+    res.send("<h1>🎉 SUCCESS: Admin Created!</h1><p>You can now login with: admin@test.com / admin123</p>");
+  } catch (err) {
+    res.send("Error: " + err.message);
+  }
+});
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
 
 // Export for Vercel
